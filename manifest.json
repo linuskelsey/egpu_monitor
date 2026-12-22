@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.linuskelsey.egpu-monitor",
+  "name": "eGPU Monitor",
+  "version": "0.1.0",
+  "author": "linuskelsey",
+  "license": "MIT",
+  "description": "Hardware monitor for an AMD GPU (built for Thunderbolt eGPUs): load, VRAM, clocks, temperature, fan and link, as a bar widget and an Omahub card. Reads sysfs only.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "hubCard": {
+    "entry": "Card.qml",
+    "title": "eGPU",
+    "contract": 1
+  },
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "eGPU Monitor",
+    "description": "AMD eGPU temperature in the bar; click for load, VRAM, clocks, temperature and fan graphs.",
+    "category": "System",
+    "aliases": ["gpu", "egpu", "radeon", "amdgpu"],
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
