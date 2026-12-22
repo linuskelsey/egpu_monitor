@@ -36,6 +36,7 @@ averages a burst of 8 reads.
 
 - Omarchy shell with plugin support
 - An AMD GPU on the `amdgpu` driver
+- `bash` (already on every Omarchy system). No other dependencies.
 
 Polaris cards (RX 4xx/5xx) report an edge temperature only, and no live power draw. The panel shows only what the card reports.
 
@@ -45,6 +46,19 @@ Polaris cards (RX 4xx/5xx) report an edge temperature only, and no live power dr
 
 or clone into `~/.config/omarchy/plugins/io.github.linuskelsey.egpu-monitor/`, then
 `omarchy restart shell`.
+
+## Uninstall
+
+    omarchy plugin remove io.github.linuskelsey.egpu-monitor
+
+or delete `~/.config/omarchy/plugins/io.github.linuskelsey.egpu-monitor/` and run
+`omarchy restart shell`. The plugin stores no data of its own, so there is nothing else
+to clean up. If you added it to the bar, remove its entry there too.
+
+## Permissions
+
+The plugin only reads sysfs (`/sys/class/drm`, `/sys/bus/thunderbolt`) and, to follow your
+tier overrides, `~/.config/omarchy/shell.json`. It never writes to your configuration.
 
 ## License
 
