@@ -25,6 +25,8 @@ for d in /sys/class/drm/card[0-9]*/device; do
   for h in "$d"/hwmon/hwmon*; do
     echo "temp=$(cat "$h/temp1_input" 2>/dev/null)"
     echo "fan=$(cat "$h/fan1_input" 2>/dev/null)"
+    echo "tempCrit=$(cat "$h/temp1_crit" 2>/dev/null)"
+    echo "fanMax=$(cat "$h/fan1_max" 2>/dev/null)"
     echo "power=$(cat "$h/power1_average" 2>/dev/null)"
     echo "powerCap=$(cat "$h/power1_cap" 2>/dev/null)"
     break

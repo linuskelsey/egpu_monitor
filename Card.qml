@@ -11,7 +11,9 @@ Item {
 
   implicitHeight: view.implicitHeight
 
-  Backend { id: data; active: card.hubOpen }
+  // Tier overrides live on the bar widget's entry in shell.json (read-only here).
+  ShellSettings { id: shellSettings; pluginId: "io.github.linuskelsey.egpu-monitor" }
+  Backend { id: data; active: card.hubOpen; settings: shellSettings.settings }
 
   View {
     id: view

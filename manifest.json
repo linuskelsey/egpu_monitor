@@ -21,8 +21,83 @@
     "displayName": "eGPU Monitor",
     "description": "AMD eGPU temperature in the bar; click for load, VRAM, clocks, temperature and fan graphs.",
     "category": "System",
-    "aliases": ["gpu", "egpu", "radeon", "amdgpu"],
+    "aliases": [
+      "gpu",
+      "egpu",
+      "radeon",
+      "amdgpu"
+    ],
     "allowMultiple": false,
-    "defaultSection": "right"
+    "defaultSection": "right",
+    "defaults": {
+      "tempYellow": 0,
+      "tempOrange": 0,
+      "tempRed": 0,
+      "fanYellow": 0,
+      "fanOrange": 0,
+      "fanRed": 0
+    },
+    "schema": [
+      {
+        "key": "tempYellow",
+        "type": "integer",
+        "label": "Temperature: yellow from",
+        "min": 0,
+        "max": 150,
+        "step": 1,
+        "defaultValue": 0,
+        "description": "\u00b0C. 0 = automatic, from the card's critical temperature."
+      },
+      {
+        "key": "tempOrange",
+        "type": "integer",
+        "label": "Temperature: orange from",
+        "min": 0,
+        "max": 150,
+        "step": 1,
+        "defaultValue": 0,
+        "description": "\u00b0C. 0 = automatic, from the card's critical temperature."
+      },
+      {
+        "key": "tempRed",
+        "type": "integer",
+        "label": "Temperature: red from",
+        "min": 0,
+        "max": 150,
+        "step": 1,
+        "defaultValue": 0,
+        "description": "\u00b0C. 0 = automatic, from the card's critical temperature."
+      },
+      {
+        "key": "fanYellow",
+        "type": "integer",
+        "label": "Fan: yellow from",
+        "min": 0,
+        "max": 10000,
+        "step": 50,
+        "defaultValue": 0,
+        "description": "rpm. 0 = automatic, from the card's maximum fan speed."
+      },
+      {
+        "key": "fanOrange",
+        "type": "integer",
+        "label": "Fan: orange from",
+        "min": 0,
+        "max": 10000,
+        "step": 50,
+        "defaultValue": 0,
+        "description": "rpm. 0 = automatic, from the card's maximum fan speed."
+      },
+      {
+        "key": "fanRed",
+        "type": "integer",
+        "label": "Fan: red from",
+        "min": 0,
+        "max": 10000,
+        "step": 50,
+        "defaultValue": 0,
+        "description": "rpm. 0 = automatic, from the card's maximum fan speed."
+      }
+    ]
   }
 }

@@ -15,15 +15,9 @@ Item {
   readonly property var b: backend
   readonly property color dim: Qt.darker(fg, 1.3)
   readonly property color track: Qt.rgba(fg.r, fg.g, fg.b, 0.14)
-  // Temperature tiers: yellow from 75, orange from 80, red from 85 °C.
   readonly property color okColor: "#4cc38a"   // below the first tier
-  function tempColorFor(c) {
-    return c >= 85 ? "#e5484d" : c >= 80 ? "#f08a24" : c >= 75 ? "#f5c542" : okColor
-  }
-  // Fan tiers: yellow from 1000 rpm, orange from 1200, red from 1400.
-  function fanColorFor(rpm) {
-    return rpm >= 1400 ? "#e5484d" : rpm >= 1200 ? "#f08a24" : rpm >= 1000 ? "#f5c542" : okColor
-  }
+  function tempColorFor(c) { return b.tierColor(c, b.tempTiers, okColor) }
+  function fanColorFor(rpm) { return b.tierColor(rpm, b.fanTiers, okColor) }
   readonly property color tempColor: tempColorFor(b.tempC)
   readonly property color fanColor: fanColorFor(b.fanRpm)
 
@@ -183,7 +177,7 @@ Item {
       visible: view.b.present && view.b.tempC >= 0
       values: view.b.tempHistory
       minValue: 20
-      maxValue: 100
+      maxValue: view.b.tempScaleMax
       colorFn: view.tempColorFor
     }
 
@@ -199,7 +193,7 @@ Item {
       visible: view.b.present && view.b.fanRpm >= 0
       values: view.b.fanHistory
       minValue: 0
-      maxValue: 1600
+      maxValue: view.b.fanScaleMax
       colorFn: view.fanColorFor
     }
 

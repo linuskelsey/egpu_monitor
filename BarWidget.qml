@@ -9,7 +9,7 @@ BarWidget {
   id: root
   moduleName: "io.github.linuskelsey.egpu-monitor"
 
-  Backend { id: data; active: root.popupOpen }
+  Backend { id: data; active: root.popupOpen; settings: root.settings }
   HubConfig { id: hub; pluginId: "io.github.linuskelsey.egpu-monitor" }
 
   property bool popupOpen: false
@@ -20,11 +20,10 @@ BarWidget {
   implicitWidth: shown ? row.implicitWidth + Style.space(14) : 0
   implicitHeight: barSize
 
-  readonly property color tempColor: data.tempC < 0 ? barForegroundColor : tierColor(data.tempC)
   readonly property color barForegroundColor: root.bar ? root.bar.barForeground : "white"
-  function tierColor(c) {
-    return c >= 85 ? "#e5484d" : c >= 80 ? "#f08a24" : c >= 75 ? "#f5c542" : barForegroundColor
-  }
+  // Tiers come from the card's own limits (or the user's overrides): see Backend.qml.
+  readonly property color tempColor: data.tempC < 0
+    ? barForegroundColor : data.tierColor(data.tempC, data.tempTiers, barForegroundColor)
 
   Row {
     id: row

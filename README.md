@@ -6,8 +6,22 @@ Hardware monitor for an AMD GPU, built for a Thunderbolt eGPU, for the Omarchy s
 - **Omahub card:** the same panel as a card in the Omahub.
 - **Panel:** VRAM bar, GPU load graph, core/memory clock and memory-controller load on one line, temperature graph, fan graph, Thunderbolt/PCIe link.
 
-Temperature tiers: green below 75 °C, yellow from 75, orange from 80, red from 85.
-Fan tiers: green below 1000 rpm, yellow from 1000, orange from 1200, red from 1400.
+## Colour tiers
+
+Green below the first tier, then yellow, orange and red. The defaults come from your
+card, so they fit different hardware:
+
+- **Temperature:** 33, 28 and 23 °C below the card's critical temperature (`temp1_crit`).
+  For an RX 580 (108 °C) that is 75 / 80 / 85 °C.
+- **Fan:** 62.5%, 75% and 87.5% of the card's maximum fan speed (`fan1_max`).
+  For an RX 580 (1600 rpm) that is 1000 / 1200 / 1400 rpm.
+- Cards that report neither fall back to 75 / 80 / 85 °C and 1000 / 1200 / 1400 rpm.
+- The graphs scale to the same limits.
+
+Override any tier in the widget's settings (`tempYellow`, `tempOrange`, `tempRed`,
+`fanYellow`, `fanOrange`, `fanRed`). `0` means automatic. The Omahub card reads the
+overrides from the bar widget's entry in `shell.json`, so the widget must be on the bar
+for overrides to apply to the card.
 
 ## How it works
 

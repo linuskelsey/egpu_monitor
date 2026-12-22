@@ -9,6 +9,9 @@ Item {
   id: root
 
   property bool active: false
+  // The widget's entry in shell.json: optional tempYellow/Orange/Red and
+  // fanYellow/Orange/Red overrides. 0 or missing means "derive from this card".
+  property var settings: ({})
   property int intervalMs: 1500       // while the hub card is open
   property int idleIntervalMs: 5000   // hub closed: slow sampling keeps the history filled
   readonly property int historyLength: 40
@@ -33,6 +36,8 @@ Item {
   property string linkMaxSpeed: ""
   property string tbName: ""
   property string tbAuth: ""
+  property real tempCritC: -1      // hwmon temp1_crit, °C (-1 = not reported)
+  property real fanMaxRpm: -1      // hwmon fan1_max (-1 = not reported)
   property var history: []
   property var tempHistory: []
   property var fanHistory: []
@@ -40,6 +45,32 @@ Item {
   function num(v, fallback) {
     var n = parseFloat(v)
     return isNaN(n) ? fallback : n
+  }
+
+  // Colour tiers. Defaults come from the hardware: the temperature tiers sit 33, 28
+  // and 23 °C below the card's critical temperature, the fan tiers at 62.5%, 75% and
+  // 87.5% of its maximum rpm. Cards that report neither get fixed fallbacks.
+  // Each tier can be overridden in the widget settings.
+  function tier(key, auto) {
+    var v = parseFloat(settings ? settings[key] : 0)
+    return v > 0 ? v : auto
+  }
+  readonly property var tempTiers: [
+    tier("tempYellow", tempCritC > 0 ? tempCritC - 33 : 75),
+    tier("tempOrange", tempCritC > 0 ? tempCritC - 28 : 80),
+    tier("tempRed", tempCritC > 0 ? tempCritC - 23 : 85)
+  ]
+  readonly property var fanTiers: [
+    tier("fanYellow", fanMaxRpm > 0 ? fanMaxRpm * 0.625 : 1000),
+    tier("fanOrange", fanMaxRpm > 0 ? fanMaxRpm * 0.75 : 1200),
+    tier("fanRed", fanMaxRpm > 0 ? fanMaxRpm * 0.875 : 1400)
+  ]
+  // Top of the graphs' scale.
+  readonly property real tempScaleMax: tempCritC > 0 ? tempCritC : 100
+  readonly property real fanScaleMax: fanMaxRpm > 0 ? fanMaxRpm : 1600
+
+  function tierColor(v, tiers, ok) {
+    return v >= tiers[2] ? "#e5484d" : v >= tiers[1] ? "#f08a24" : v >= tiers[0] ? "#f5c542" : ok
   }
 
   function pushed(list, value) {
@@ -76,6 +107,8 @@ Item {
     sclkMax = num(kv.sclkMax, 0)
     tempC = kv.temp ? num(kv.temp, 0) / 1000 : -1
     fanRpm = kv.fan ? num(kv.fan, -1) : -1
+    tempCritC = kv.tempCrit ? num(kv.tempCrit, 0) / 1000 : -1
+    fanMaxRpm = kv.fanMax ? num(kv.fanMax, -1) : -1
     powerW = kv.power ? num(kv.power, 0) / 1e6 : -1
     powerCapW = kv.powerCap ? num(kv.powerCap, 0) / 1e6 : -1
     linkSpeed = kv.linkSpeed || ""
