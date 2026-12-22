@@ -1,14 +1,15 @@
 import QtQuick
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 
 // eGPU monitor panel. Pure UI over `backend` (Backend.qml).
 Item {
   id: view
 
   required property var backend
-  property color fg: Color.popups.text
-  property color bg: Color.popups.background
+  property color fg: Commons.Color.popups.text
+  property color bg: Commons.Color.popups.background
   property string ff: Style.font.family
   property bool compact: false
 
@@ -32,7 +33,7 @@ Item {
     property string label: ""
     property string value: ""
     property real fraction: -1
-    property color tint: Color.accent
+    property color tint: Commons.Color.accent
     property color valueColor: view.fg
     width: parent ? parent.width : 0
     implicitHeight: meterColumn.implicitHeight
@@ -85,7 +86,7 @@ Item {
     property var values: []
     property real minValue: 0
     property real maxValue: 100
-    property color tint: Color.accent
+    property color tint: Commons.Color.accent
     // Optional: a function(value) -> color, so each bar takes the colour of its own sample.
     property var colorFn: null
     property int slots: view.b.historyLength
@@ -138,7 +139,7 @@ Item {
       label: "VRAM"
       value: view.gb(view.b.vramUsed) + " / " + view.gb(view.b.vramTotal) + " GB"
       fraction: view.b.vramTotal > 0 ? view.b.vramUsed / view.b.vramTotal : 0
-      tint: view.b.vramUsed / Math.max(1, view.b.vramTotal) > 0.9 ? Color.warning : Color.accent
+      tint: view.b.vramUsed / Math.max(1, view.b.vramTotal) > 0.9 ? Commons.Color.warning : Commons.Color.accent
     }
 
     // ── GPU load: label plus bar graph, no horizontal bar ─────────

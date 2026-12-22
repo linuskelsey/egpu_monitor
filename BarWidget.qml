@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 
 // Bar widget: GPU icon + temperature (tier-coloured). Click for the full panel.
 // Hides itself while no eGPU is connected. Works with or without the Omahub:
@@ -75,8 +76,8 @@ BarWidget {
       id: popupView
       anchors.fill: parent
       backend: data
-      fg: root.bar ? root.bar.foreground : Color.popups.text
-      bg: root.bar ? root.bar.background : Color.popups.background
+      fg: root.bar ? root.bar.foreground : Commons.Color.popups.text
+      bg: root.bar ? root.bar.background : Commons.Color.popups.background
       ff: root.bar ? root.bar.fontFamily : Style.font.family
     }
   }

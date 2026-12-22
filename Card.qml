@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Omahub card: eGPU hardware monitor (load, VRAM, clocks, temperature, fan, link).
 // Reads sysfs through Backend.qml; `hubOpen` only speeds sampling up.
@@ -21,8 +22,8 @@ Item {
     height: implicitHeight
     backend: data
     compact: true
-    fg: Color.popups.text
-    bg: Color.popups.background
+    fg: Commons.Color.popups.text
+    bg: Commons.Color.popups.background
     ff: Style.font.menuFamily
   }
 }
