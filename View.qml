@@ -47,6 +47,7 @@ Item {
         width: parent.width
         height: Math.max(labelText.implicitHeight, valueText.implicitHeight)
         Text {
+          textFormat: Text.PlainText
           id: labelText
           text: meter.label
           color: view.dim
@@ -54,6 +55,7 @@ Item {
           font.pixelSize: Style.font.bodySmall
         }
         Text {
+          textFormat: Text.PlainText
           id: valueText
           anchors.right: parent.right
           text: meter.value
@@ -122,6 +124,7 @@ Item {
 
     // ── Absent state ──────────────────────────────────────────────
     Text {
+      textFormat: Text.PlainText
       visible: view.b.sampled && !view.b.present
       width: parent.width
       wrapMode: Text.WordWrap
@@ -156,6 +159,7 @@ Item {
 
     // ── Clocks and memory controller, one line ────────────────────
     Text {
+      textFormat: Text.PlainText
       visible: view.b.present && view.b.sclk > 0
       width: parent.width
       elide: Text.ElideRight
