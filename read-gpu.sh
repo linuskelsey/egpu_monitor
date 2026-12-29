@@ -5,7 +5,8 @@ shopt -s nullglob
 for d in /sys/class/drm/card[0-9]*/device; do
   [[ "$(cat "$d/vendor" 2>/dev/null)" == 0x1002 && -r "$d/gpu_busy_percent" ]] || continue
   echo "present=1"
-  echo "pci=$(basename "$(readlink -f "$d")")"
+  pci=$(basename "$(readlink -f "$d")")
+  echo "pci=$pci"
   # gpu_busy_percent is an instantaneous snapshot (it flips 0 <-> 100 on bursty
   # loads), so average a short burst of reads into one steadier figure.
   sum=0; msum=0; n=0
@@ -34,6 +35,31 @@ for d in /sys/class/drm/card[0-9]*/device; do
   echo "linkSpeed=$(cat "$d/current_link_speed" 2>/dev/null)"
   echo "linkWidth=$(cat "$d/current_link_width" 2>/dev/null)"
   echo "linkMaxSpeed=$(cat "$d/max_link_speed" 2>/dev/null)"
+  # Processes holding this card open, from the kernel's DRM fdinfo (your own processes
+  # only; others' fdinfo is unreadable). Only fds that point at /dev/dri are read,
+  # which keeps the scan to about 0.1 s. One line per process:
+  #   proc=pid|name|vramKiB|gttKiB|engineNs   (engineNs is cumulative busy time)
+  # A client id seen through several fds, or inherited by a child, counts once.
+  echo "ts=${EPOCHREALTIME/./}"
+  while read -r pid vram gtt eng; do
+    name=$(tr -cd '[:alnum:] ._+:-' < "/proc/$pid/comm" 2>/dev/null)
+    echo "proc=$pid|${name:-?}|$vram|$gtt|$eng"
+  done < <(find /proc/[0-9]*/fd -maxdepth 1 -lname '/dev/dri/*' 2>/dev/null | sed 's|/fd/|/fdinfo/|' |
+    xargs -r grep -sH -E '^drm-(pdev|client-id|memory-vram|memory-gtt|engine-[a-z0-9_-]+):' 2>/dev/null |
+    awk -v pci="$pci" '
+      function flush() { if (mine && id != "" && !(id in seen)) { seen[id] = 1; v[pid] += vram; g[pid] += gtt; e[pid] += eng } }
+      {
+        c = index($0, ":"); fn = substr($0, 1, c - 1); rest = substr($0, c + 1)
+        if (fn != cur) { flush(); cur = fn; pid = fn; sub(/^\/proc\//, "", pid); sub(/\/.*/, "", pid); mine = 0; id = ""; vram = 0; gtt = 0; eng = 0 }
+        c = index(rest, ":"); key = substr(rest, 1, c - 1); val = substr(rest, c + 1); gsub(/^[ \t]+/, "", val)
+        split(val, f, /[ \t]+/)
+        if (key == "drm-pdev") mine = (f[1] == pci)
+        else if (key == "drm-client-id") id = f[1]
+        else if (key == "drm-memory-vram") vram = f[1]
+        else if (key == "drm-memory-gtt") gtt = f[1]
+        else if (key ~ /^drm-engine-/ && key !~ /capacity/) eng += f[1]
+      }
+      END { flush(); for (p in v) printf "%s %.0f %.0f %.0f\n", p, v[p], g[p], e[p] }')
   break
 done
 for t in /sys/bus/thunderbolt/devices/[0-9]*-[0-9]*; do

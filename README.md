@@ -4,7 +4,7 @@ Hardware monitor for an AMD GPU, built for a Thunderbolt eGPU, for the Omarchy s
 
 - **Bar widget:** GPU icon and temperature, coloured by tier. Hides itself while no GPU is present. Click for the full panel.
 - **Omahub card:** the same panel as a card in the Omahub.
-- **Panel:** VRAM bar, GPU load graph, core/memory clock and memory-controller load on one line, temperature graph, fan graph, Thunderbolt/PCIe link.
+- **Panel:** VRAM bar, GPU load graph, core/memory clock and memory-controller load on one line, a list of the processes using the card (up to five, with load and VRAM), temperature graph, fan graph, Thunderbolt/PCIe link.
 
 ## Colour tiers
 
@@ -25,12 +25,19 @@ for overrides to apply to the card.
 
 ## How it works
 
-Pure sysfs, no daemons and no extra permissions. `read-gpu.sh` reads
+No daemons and no extra permissions. `read-gpu.sh` reads
 `/sys/class/drm/card*/device` for the first AMD GPU that exposes `gpu_busy_percent`
 (amdgpu), plus its hwmon temperature and fan, and the Thunderbolt device name. It
 samples every 1.5 s while the panel or card is open, every 5 s otherwise, and every 10 s
 while no GPU is present. `gpu_busy_percent` is an instantaneous snapshot, so the script
 averages a burst of 8 reads.
+
+The process list comes from the kernel's DRM `fdinfo`: for each open file under `/dev/dri`
+the script reads the driver, PCI address, VRAM and GTT use and cumulative engine time of
+that client. Per-process load is the card's busy percentage split by each process's share
+of engine time since the previous sample, so it is approximate and appears from the second
+sample on. Names are the kernel's process names (`comm`), never command lines. Only your
+own processes are visible, and idle handles such as the compositor's are hidden.
 
 ## Requirements
 
@@ -57,8 +64,9 @@ to clean up. If you added it to the bar, remove its entry there too.
 
 ## Permissions
 
-The plugin only reads sysfs (`/sys/class/drm`, `/sys/bus/thunderbolt`) and, to follow your
-tier overrides, `~/.config/omarchy/shell.json`. It never writes to your configuration.
+The plugin only reads sysfs (`/sys/class/drm`, `/sys/bus/thunderbolt`), the `fd`, `fdinfo`
+and `comm` files under `/proc` of your own processes that have `/dev/dri` open, and, to
+follow your tier overrides, `~/.config/omarchy/shell.json`. It never writes to your configuration.
 
 ## License
 

@@ -26,6 +26,7 @@ Item {
 
   function gb(bytes) { return (bytes / 1073741824).toFixed(1) }
   function pct(v) { return Math.round(v) + "%" }
+  function mem(kib) { return kib >= 1048576 ? (kib / 1048576).toFixed(1) + " GB" : Math.round(kib / 1024) + " MB" }
 
   // A labelled value row with an optional fill bar underneath.
   component Meter: Item {
@@ -207,6 +208,30 @@ Item {
       visible: view.b.present && view.b.linkSpeed !== ""
       label: view.b.tbName !== "" ? "Thunderbolt link" : "PCIe link"
       value: view.b.linkSpeed.replace(" PCIe", "") + " x" + view.b.linkWidth
+    }
+
+    // ── Processes using the card ──────────────────────────────────
+    Column {
+      visible: view.b.present && view.b.procs.length > 0
+      width: parent.width
+      spacing: Style.space(6)
+
+      Text {
+        textFormat: Text.PlainText
+        text: "Processes"
+        color: view.fg
+        font.family: view.ff
+        font.pixelSize: Style.font.bodySmall
+      }
+
+      Repeater {
+        model: view.b.procs
+        Meter {
+          required property var modelData
+          label: modelData.name
+          value: view.pct(modelData.load) + "  ·  " + view.mem(modelData.vramKiB)
+        }
+      }
     }
   }
 }
