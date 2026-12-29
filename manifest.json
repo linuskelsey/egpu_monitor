@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.linuskelsey.egpu-monitor",
   "name": "eGPU Monitor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "linuskelsey",
   "license": "MIT",
   "description": "Hardware monitor for an AMD GPU (built for Thunderbolt eGPUs): load, VRAM, clocks, temperature, fan and link, as a bar widget and an Omahub card. Reads sysfs only.",
